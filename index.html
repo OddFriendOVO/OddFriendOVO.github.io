@@ -1,1 +1,241 @@
-<h1>Hello, 这是我的个人站！</h1>
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceMC 服务器</title>
+  <!-- 粒子库 -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0a0a1a;
+      overflow: hidden;
+    }
+    #particles-js {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(20, 30, 50, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 40px;
+      padding: 40px 45px;
+      max-width: 780px;
+      width: 92%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 180, 255, 0.2);
+      transition: all 0.4s ease;
+      color: #e8f0ff;
+      text-align: center;
+    }
+    .card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 30px 80px rgba(0, 180, 255, 0.4), 0 0 60px rgba(0, 120, 255, 0.3);
+      border-color: rgba(0, 180, 255, 0.5);
+    }
+    .server-name {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d4ff, #7b2ffc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(0, 180, 255, 0.3);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: #8aa3d0;
+      font-size: 0.95rem;
+      letter-spacing: 4px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 12px;
+    }
+    /* MOTD 图片容器 */
+    .motd-wrapper {
+      margin: 15px 0 20px 0;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 20px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .motd-wrapper img {
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      display: block;
+    }
+    /* 信息列表 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 20px;
+      margin: 20px 0 16px 0;
+      text-align: left;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.95rem;
+    }
+    .info-item .label {
+      color: #8aa3d0;
+      font-weight: 300;
+    }
+    .info-item .value {
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .address-code {
+      background: rgba(0, 180, 255, 0.12);
+      padding: 2px 14px;
+      border-radius: 30px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      border: 1px solid rgba(0, 180, 255, 0.2);
+    }
+    .badge-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 12px 0 16px 0;
+    }
+    .badge {
+      background: rgba(255,255,255,0.07);
+      padding: 5px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #b0caf0;
+    }
+    .badge.je { border-color: #5b9bd5; color: #5b9bd5; }
+    .badge.be { border-color: #6abf69; color: #6abf69; }
+    .badge.netease { border-color: #f5a623; color: #f5a623; }
+    .rules {
+      background: rgba(255, 70, 70, 0.08);
+      border-left: 4px solid #ff4757;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .rules strong {
+      color: #ff6b7a;
+    }
+    .footer {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: #5a6f94;
+    }
+    /* 移动端适配 */
+    @media (max-width: 600px) {
+      .card { padding: 25px 18px; }
+      .server-name { font-size: 2.2rem; }
+      .info-grid { grid-template-columns: 1fr; gap: 0; }
+      .info-item { flex-direction: column; align-items: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 粒子背景 -->
+  <div id="particles-js"></div>
+
+  <!-- 卡片 -->
+  <div class="card">
+    <div class="server-name">⛏️ SpaceMC</div>
+    <div class="subtitle">✦ 互通 · 纯净 · 生存 ✦</div>
+
+    <!-- MOTD 状态图 -->
+    <div class="motd-wrapper">
+      <img 
+        src="http://motd.txssb.cn/api/app_img?ip=202.189.8.187&port=13100&dark=true&lang=zh-CN" 
+        alt="服务器状态"
+        onerror="this.parentElement.innerHTML='<p style=\'padding:20px;color:#8aa3d0;\'>⚠️ 状态图加载失败，请刷新或检查网络</p>'"
+      >
+    </div>
+
+    <!-- 详细信息 -->
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="label">📡 地址</span>
+        <span class="value address-code">202.189.8.187:13100</span>
+      </div>
+      <div class="info-item">
+        <span class="label">📋 操作</span>
+        <span class="value"><code>/cd</code> 或钟表</span>
+      </div>
+    </div>
+
+    <!-- 版本标签 -->
+    <div class="badge-container">
+      <span class="badge je">JE 1.7.X ~ 最新</span>
+      <span class="badge be">BE 26.X ~ 最新</span>
+      <span class="badge netease">网易 均支持</span>
+    </div>
+
+    <!-- 封禁规则 -->
+    <div class="rules">
+      <strong>⚡ 封禁规则</strong><br>
+      · 开挂 / 破坏 / 偷窃 → <span style="color:#ff4757;font-weight:bold;">永久封禁</span><br>
+      · 生电行为（红石/刷怪塔等）不在此列 ✅
+    </div>
+
+    <div class="footer">
+      ✨ 服务器将在 Mojang 官方更新后一周内完成适配
+    </div>
+  </div>
+
+  <script>
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: '#00aaff' },
+        shape: { type: 'circle' },
+        opacity: { value: 0.5, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: '#00aaff',
+          opacity: 0.2,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: 'none',
+          random: true,
+          straight: false,
+          out_mode: 'out'
+        }
+      },
+      interactivity: {
+        events: {
+          onhover: { enable: true, mode: 'grab' },
+          onclick: { enable: true, mode: 'push' }
+        }
+      },
+      retina_detect: true
+    });
+  </script>
+</body>
+</html>
