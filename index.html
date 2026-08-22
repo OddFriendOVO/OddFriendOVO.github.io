@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceMC —— 三端互通 · 纯净生存</title>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { min-height: 100vh; }
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+      background: #0a0a1a;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    #particles-js {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 10px auto;
+    }
+
+    .card {
+      background: rgba(20, 30, 50, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 40px;
+      padding: 45px 50px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 180, 255, 0.15);
+      transition: all 0.4s ease;
+      color: #e8f0ff;
+      margin-bottom: 30px;
+    }
+    .card:hover {
+      box-shadow: 0 30px 80px rgba(0, 180, 255, 0.25), 0 0 60px rgba(0, 120, 255, 0.15);
+      border-color: rgba(0, 180, 255, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 20px;
+      margin-bottom: 25px;
+    }
+    .server-name {
+      font-size: 3.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00d4ff, #7b2ffc, #ff6b9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease-in-out infinite;
+      letter-spacing: 2px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .subtitle {
+      color: #8aa3d0;
+      font-size: 1.05rem;
+      letter-spacing: 6px;
+      margin-top: 6px;
+    }
+    .status-badge {
+      display: inline-block;
+      margin-top: 12px;
+      background: rgba(0, 255, 150, 0.15);
+      border: 1px solid rgba(0, 255, 150, 0.3);
+      padding: 6px 24px;
+      border-radius: 40px;
+      color: #00ff96;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .motd-slider {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 20px;
+      padding: 22px 25px;
+      margin: 15px 0 20px 0;
+      border: 1px solid rgba(255,255,255,0.06);
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.5s ease;
+    }
+    .motd-slider .line1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f0e68c, #ffb6c1, #87ceeb, #dda0dd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease-in-out infinite;
+      margin-bottom: 4px;
+    }
+    .motd-slider .line2 {
+      font-size: 1.0rem;
+      color: #c8d8f0;
+      font-weight: 400;
+    }
+    .motd-slider .counter {
+      font-size: 0.7rem;
+      color: #5a6f94;
+      margin-top: 10px;
+      letter-spacing: 3px;
+    }
+
+    .motd-wrapper {
+      margin: 20px 0 25px 0;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 24px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .motd-wrapper img {
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 30px;
+      margin: 20px 0 18px 0;
+      text-align: left;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 1.0rem;
+    }
+    .info-item .label { color: #8aa3d0; font-weight: 300; }
+    .info-item .value { font-weight: 500; word-break: break-all; }
+    .address-code {
+      background: rgba(0, 180, 255, 0.12);
+      padding: 4px 18px;
+      border-radius: 30px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      border: 1px solid rgba(0, 180, 255, 0.2);
+    }
+    code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .badge-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 16px 0 20px 0;
+    }
+    .badge {
+      background: rgba(255,255,255,0.06);
+      padding: 8px 24px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #b0caf0;
+      font-weight: 500;
+    }
+    .badge.je { border-color: #5b9bd5; color: #5b9bd5; background: rgba(91,155,213,0.08); }
+    .badge.be { border-color: #6abf69; color: #6abf69; background: rgba(106,191,105,0.08); }
+    .badge.netease { border-color: #f5a623; color: #f5a623; background: rgba(245,166,35,0.08); }
+    .badge.feature { border-color: #ff6b9d; color: #ff6b9d; background: rgba(255,107,157,0.08); }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #b0caf0;
+      margin: 28px 0 16px 0;
+      text-align: center;
+      letter-spacing: 4px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 25px;
+    }
+    .section-title span {
+      background: linear-gradient(135deg, #00d4ff, #7b2ffc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 10px 0 5px 0;
+    }
+    .feature-item {
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: 0.3s;
+    }
+    .feature-item:hover {
+      background: rgba(255,255,255,0.08);
+      transform: translateY(-2px);
+      border-color: rgba(0, 180, 255, 0.2);
+    }
+    .feature-item .icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .feature-item .name { font-weight: 600; color: #e0ecff; font-size: 1.0rem; }
+    .feature-item .desc { font-size: 0.8rem; color: #8aa3d0; margin-top: 2px; }
+
+    .rules {
+      background: rgba(255, 70, 70, 0.06);
+      border-left: 4px solid #ff4757;
+      padding: 18px 22px;
+      border-radius: 14px;
+      margin: 16px 0 10px 0;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    .rules strong { color: #ff6b7a; }
+    .rules .green { color: #00ff96; }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin: 18px 0 10px 0;
+    }
+    .social-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 28px;
+      border-radius: 40px;
+      color: #b0caf0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .social-btn:hover {
+      background: rgba(0, 180, 255, 0.12);
+      border-color: rgba(0, 180, 255, 0.3);
+      color: #fff;
+      transform: scale(1.04);
+    }
+    .social-btn.qq {
+      background: rgba(0, 150, 255, 0.15);
+      border-color: rgba(0, 150, 255, 0.3);
+      color: #66b3ff;
+    }
+    .social-btn.qq:hover {
+      background: rgba(0, 150, 255, 0.25);
+    }
+
+    .footer {
+      margin-top: 25px;
+      font-size: 0.8rem;
+      color: #5a6f94;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 20px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 22px 16px; }
+      .server-name { font-size: 2.4rem; }
+      .subtitle { font-size: 0.8rem; letter-spacing: 3px; }
+      .info-grid { grid-template-columns: 1fr; gap: 0; }
+      .info-item { flex-direction: column; align-items: center; text-align: center; padding: 8px 0; }
+      .motd-slider .line1 { font-size: 1.05rem; }
+      .motd-slider .line2 { font-size: 0.8rem; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .social-btn { padding: 8px 16px; font-size: 0.8rem; }
+      .badge { padding: 5px 14px; font-size: 0.75rem; }
+    }
+    @media (max-width: 400px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="particles-js"></div>
+
+  <div class="container">
+    <div class="card">
+
+      <div class="header">
+        <div class="server-name">⛏️ SpaceMC</div>
+        <div class="subtitle">✦ 三端互通 · 纯净生存 · 自由建筑 ✦</div>
+        <div class="status-badge">🟢 服务器在线 · 24h 开放</div>
+      </div>
+
+      <!-- MOTD 轮播 -->
+      <div class="motd-slider" id="motdSlider">
+        <div class="line1" id="motdLine1">🌸 Spacezone · 樱花小镇</div>
+        <div class="line2" id="motdLine2">死亡不掉落 · 用心建家 · 服务器规则请查收 /rules</div>
+        <div class="counter" id="motdCounter">✨ 1 / 32</div>
+      </div>
+
+      <!-- MOTD 状态图 -->
+      <div class="motd-wrapper">
+        <img 
+          src="http://motd.txssb.cn/api/app_img?ip=202.189.8.187&port=13100&dark=true&lang=zh-CN" 
+          alt="服务器状态"
+          onerror="this.parentElement.innerHTML='<p style=\'padding:30px;color:#8aa3d0;text-align:center;\'>⚠️ 状态图加载失败，请刷新或检查网络</p>'"
+        >
+      </div>
+
+      <!-- 基本信息 -->
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">📡 服务器地址</span>
+          <span class="value address-code">202.189.8.187:13100</span>
+        </div>
+        <div class="info-item">
+          <span class="label">📋 操作菜单</span>
+          <span class="value"><code>/cd</code> 或钟表</span>
+        </div>
+        <div class="info-item">
+          <span class="label">🌐 互通支持</span>
+          <span class="value">Java · 基岩 · 网易</span>
+        </div>
+        <div class="info-item">
+          <span class="label">📅 开服时间</span>
+          <span class="value">2024 年至今 · 长期稳定</span>
+        </div>
+      </div>
+
+      <!-- 版本标签 -->
+      <div class="badge-container">
+        <span class="badge je">☕ JE 1.7.X ~ 最新</span>
+        <span class="badge be">📱 BE 26.X ~ 最新</span>
+        <span class="badge netease">🎮 网易 全版本支持</span>
+        <span class="badge feature">🔁 三端互通 · 跨平台</span>
+        <span class="badge feature">💎 死亡不掉落</span>
+        <span class="badge feature">🏡 领地保护</span>
+      </div>
+
+      <!-- 特色板块 -->
+      <div class="section-title">✦ <span>服务器特色</span> ✦</div>
+      <div class="features-grid">
+        <div class="feature-item">
+          <span class="icon">🔁</span>
+          <div class="name">三端互通</div>
+          <div class="desc">Java / 基岩 / 网易 同服畅玩</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🛡️</span>
+          <div class="name">死亡不掉落</div>
+          <div class="desc">安心探险，死亡不损失装备</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🏠</span>
+          <div class="name">领地保护</div>
+          <div class="desc">圈地保护，防止他人破坏</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🚀</span>
+          <div class="name">TPA 传送</div>
+          <div class="desc">一键传送好友，组队更方便</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">⚖️</span>
+          <div class="name">公平经济</div>
+          <div class="desc">玩家商店 · 官方调控</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🎨</span>
+          <div class="name">自由建筑</div>
+          <div class="desc">不限制风格，发挥创造力</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🤝</span>
+          <div class="name">和谐社区</div>
+          <div class="desc">拒绝恶意 PvP · 友善互助</div>
+        </div>
+        <div class="feature-item">
+          <span class="icon">📜</span>
+          <div class="name">规则透明</div>
+          <div class="desc">服务器守则公开可查</div>
+        </div>
+      </div>
+
+      <!-- 封禁规则 -->
+      <div class="section-title">⚡ <span>封禁规则</span></div>
+      <div class="rules">
+        <strong>🚫 以下行为直接永久封禁：</strong><br>
+        · 开挂 / 作弊 / 使用第三方违规工具<br>
+        · 恶意破坏他人建筑或公共设施<br>
+        · 偷窃他人财物或 loot<br>
+        · 恶意刷屏 / 辱骂 / 人身攻击<br><br>
+        <span class="green">✅ 生电行为（红石机械 / 刷怪塔 / 村民交易等）不在此列，欢迎技术玩家！</span>
+      </div>
+
+      <!-- 加入我们（含真实QQ群链接） -->
+      <div class="section-title">🌐 <span>加入我们</span></div>
+      <div class="social-links">
+        <a href="https://qm.qq.com/q/5fGRZteQGA" target="_blank" class="social-btn qq">💬 QQ群（点击加入）</a>
+        <!-- 下面几个占位链接，你可以换成其他联系方式 -->
+        <a href="#" class="social-btn">📱 微信群</a>
+        <a href="#" class="social-btn">📺 视频攻略</a>
+        <a href="#" class="social-btn">📖 服务器 wiki</a>
+      </div>
+
+      <!-- 底部 -->
+      <div class="footer">
+        ✨ SpaceMC 服务器 · 将在 Mojang 官方更新后一周内完成适配 · 始终保持 JE &amp; BE 最新版本支持<br>
+        🕒 最后更新：2026 年 8 月
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 32 条 MOTD 预设 =====
+    const motdList = [
+      { line1: "🌸 Spacezone · 樱花小镇", line2: "死亡不掉落·用心建家·服务器规则请查收 /rules" },
+      { line1: "🌊 Spacezone · 蔚蓝海岸", line2: "安心养老·TPA随时回家·三端互通·Java/基岩/网易" },
+      { line1: "🌿 Spacezone · 绿野仙踪", line2: "自由探索·死亡不掉落·公平交易·三端互通·跨平台" },
+      { line1: "🌾 Spacezone · 金色麦田", line2: "轻松生存·TPA一键传送·三端互通·手机/电脑/主机" },
+      { line1: "🌙 Spacezone · 月光庭院", line2: "温馨社区·拒绝恶性PvP·遵守规则·三端互通·随时畅玩" },
+      { line1: "🏠 Spacezone · 家园小镇", line2: "友善生存·TPA组队探险·三端互通·JE/BE全支持" },
+      { line1: "🌅 Spacezone · 朝霞海岸", line2: "死亡不掉落·自由建筑·服务器规则公开·三端互通·版本全覆盖" },
+      { line1: "🌻 Spacezone · 向阳花田", line2: "休闲养老·TPA快速集结·三端互通·无缝连接" },
+      { line1: "✨ Spacezone · 星月湖畔", line2: "和平生存·拒绝偷家·公平经济·三端互通·一服同玩" },
+      { line1: "🌾 Spacezone · 田园牧歌", line2: "轻松建家·TPA传送互助·三端互通·Java/基岩/网易" },
+      { line1: "🏔️ Spacezone · 雪山木屋", line2: "死亡不掉落·安心探索·守则清晰·三端互通·跨平台" },
+      { line1: "⛵ Spacezone · 蓝色港湾", line2: "养老胜地·TPA随时定位·三端互通·手机/电脑/主机" },
+      { line1: "🌺 Spacezone · 玫瑰庄园", line2: "和谐社区·禁止恶意破坏·规则明确·三端互通·随时畅玩" },
+      { line1: "🌊 Spacezone · 海风小镇", line2: "自由建造·TPA快速响应·三端互通·JE/BE全支持" },
+      { line1: "🍂 Spacezone · 枫叶山谷", line2: "死亡不掉落·佛系生存·服规透明·三端互通·版本全覆盖" },
+      { line1: "🏖️ Spacezone · 白沙海滩", line2: "休闲养老·TPA组队挖矿·三端互通·无缝连接" },
+      { line1: "🌅 Spacezone · 日落驿站", line2: "温馨家园·拒绝偷窃行为·守则明确·三端互通·一服同玩" },
+      { line1: "🌌 Spacezone · 星河小镇", line2: "安心生存·TPA随时支援·三端互通·Java/基岩/网易" },
+      { line1: "🌳 Spacezone · 森林木屋", line2: "死亡不掉落·自由交易·规则合理·三端互通·跨平台" },
+      { line1: "🏡 Spacezone · 乡村小路", line2: "轻松养老·TPA快速回家·三端互通·手机/电脑/主机" },
+      { line1: "🔮 Spacezone · 紫晶森林", line2: "和平社区·禁止恶意PvP·规则清晰·三端互通·随时畅玩" },
+      { line1: "🏝️ Spacezone · 珊瑚海岛", line2: "自由建家·TPA一键传送·三端互通·JE/BE全支持" },
+      { line1: "🌿 Spacezone · 薄荷庄园", line2: "死亡不掉落·佛系养老·服务器守则·三端互通·版本全覆盖" },
+      { line1: "🏮 Spacezone · 灯火小镇", line2: "休闲生存·TPA互助探险·三端互通·无缝连接" },
+      { line1: "🌾 Spacezone · 稻香田野", line2: "安心养老·拒绝偷盗·守则明确·三端互通·一服同玩" },
+      { line1: "🌻 Spacezone · 向日葵田", line2: "自由交易·TPA随时响应·三端互通·Java/基岩/网易" },
+      { line1: "🌙 Spacezone · 月光海岸", line2: "死亡不掉落·和平建造·规则透明·三端互通·跨平台" },
+      { line1: "🍁 Spacezone · 红枫山谷", line2: "养老胜地·TPA快速传送·三端互通·手机/电脑/主机" },
+      { line1: "⛰️ Spacezone · 云顶天宫", line2: "自由探索·拒绝恶性竞争·守则清晰·三端互通·随时畅玩" },
+      { line1: "🏕️ Spacezone · 露营地", line2: "轻松建家·TPA随时召唤·三端互通·JE/BE全支持" },
+      { line1: "🌳 Spacezone · 橡木森林", line2: "死亡不掉落·安心养老·规则合理·三端互通·版本全覆盖" },
+      { line1: "❤️ Spacezone · 爱心小镇", line2: "和谐社区·TPA互助·三端互通·无缝连接" }
+    ];
+
+    let currentIndex = 0;
+    const line1El = document.getElementById('motdLine1');
+    const line2El = document.getElementById('motdLine2');
+    const counterEl = document.getElementById('motdCounter');
+
+    function updateMotd(index) {
+      const entry = motdList[index];
+      line1El.textContent = entry.line1;
+      line2El.textContent = entry.line2;
+      counterEl.textContent = `✨ ${index + 1} / ${motdList.length}`;
+    }
+
+    function showRandomMotd() {
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * motdList.length);
+      } while (newIndex === currentIndex && motdList.length > 1);
+      currentIndex = newIndex;
+      updateMotd(currentIndex);
+    }
+
+    setInterval(showRandomMotd, 5000);
+
+    // ===== 粒子特效 =====
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 90, density: { enable: true, value_area: 700 } },
+        color: { value: '#00aaff' },
+        shape: { type: 'circle' },
+        opacity: { value: 0.5, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: '#00aaff',
+          opacity: 0.2,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: 'none',
+          random: true,
+          straight: false,
+          out_mode: 'out'
+        }
+      },
+      interactivity: {
+        events: {
+          onhover: { enable: true, mode: 'grab' },
+          onclick: { enable: true, mode: 'push' }
+        }
+      },
+      retina_detect: true
+    });
+  </script>
+</body>
+</html>
