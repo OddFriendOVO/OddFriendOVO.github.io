@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceMC —— 太空纯净生存</title>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #080b12; color: #ccd6f6; line-height: 1.6; overflow-x: hidden;
+    }
+
+    #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+
+    /* 导航 */
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(100, 255, 218, 0.2); margin-bottom: 60px; position: sticky; top: 0; background: rgba(8, 11, 18, 0.95); backdrop-filter: blur(10px); z-index: 100; }
+    .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; color: #fff; text-shadow: 0 0 15px rgba(0, 212, 255, 0.4); display: flex; align-items: center; gap: 8px; }
+    .nav-links a { color: #8892b0; text-decoration: none; margin-left: 25px; font-size: 0.9rem; transition: color 0.3s; }
+    .nav-links a:hover, .nav-links a.active { color: #64ffda; }
+
+    /* 首屏 Hero */
+    .hero { text-align: center; margin-bottom: 80px; }
+    .hero h1 { font-size: 4.5rem; font-weight: 800; color: #fff; letter-spacing: 3px; margin-bottom: 20px; text-shadow: 0 0 30px rgba(123, 47, 252, 0.6); }
+    .hero p { font-size: 1.2rem; color: #8892b0; margin-bottom: 40px; font-weight: 300; }
+    
+    /* === IP复制框（渐变边框） === */
+    .ip-box { display: inline-block; border: 2px solid transparent; background: linear-gradient(#101724, #101724) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; padding: 15px 40px; border-radius: 50px; font-family: monospace; font-size: 1.2rem; color: #64ffda; margin-bottom: 20px; box-shadow: 0 0 20px rgba(100, 255, 218, 0.1); cursor: pointer; transition: all 0.2s; }
+    .ip-box:hover { transform: scale(1.02); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; box-shadow: 0 0 25px rgba(100, 255, 218, 0.3); }
+    
+    /* 立即加入按钮 */
+    .btn-primary { display: inline-block; padding: 14px 32px; background: linear-gradient(135deg, #00d4ff, #7b2ffc); color: #fff; border-radius: 50px; font-size: 1rem; font-weight: 600; text-decoration: none; margin-bottom: 30px; box-shadow: 0 0 20px rgba(123, 47, 252, 0.4); transition: all 0.3s ease; }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(123, 47, 252, 0.7); }
+    
+    .status { display: block; margin-top: 15px; color: #00ff96; font-size: 0.9rem; letter-spacing: 1px; }
+
+    /* MOTD轮播 */
+    .motd { text-align: center; min-height: 60px; margin: 20px 0; }
+    .line1 { font-size: 1.3rem; color: #fff; font-weight: 400; margin-bottom: 5px; transition: all 0.6s ease; opacity: 0; transform: translateY(-10px); }
+    .line2 { font-size: 0.9rem; color: #8892b0; transition: all 0.6s ease; opacity: 0; transform: translateY(-10px); }
+    .line1.show, .line2.show { opacity: 1; transform: translateY(0); }
+
+    /* 实时统计板块（渐变边框） */
+    .core-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 800px; margin: 0 auto 30px; }
+    .stat-card { border: 2px solid transparent; background: linear-gradient(#101724, #101724) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; border-radius: 12px; padding: 20px; text-align: center; transition: all 0.3s ease; }
+    .stat-card:hover { transform: translateY(-5px); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    .stat-card .num { font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, #00d4ff, #7b2ffc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-card .label { font-size: 0.9rem; color: #8892b0; margin-top: 5px; }
+
+    /* 滚动渐显动画 */
+    .fade-in-section { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+    .fade-in-section.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* 板块通用 */
+    .section { margin-bottom: 100px; scroll-margin-top: 80px; }
+    .section-title { font-size: 2.2rem; color: #fff; font-weight: 300; text-align: center; margin-bottom: 20px; letter-spacing: 4px; text-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+    .section-desc { color: #8892b0; text-align: center; margin-bottom: 60px; }
+
+    /* 特色板块（渐变边框） */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .feature-item { border: 2px solid transparent; background: linear-gradient(#12172b, #12172b) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; padding: 30px 20px; border-radius: 12px; text-align: center; transition: all 0.3s ease; }
+    .feature-item:hover { transform: translateY(-8px); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 20px; color: #64ffda; }
+    .feature-item h3 { color: #fff; font-size: 1.2rem; margin-bottom: 10px; font-weight: 500; }
+    .feature-item p { color: #8892b0; font-size: 0.9rem; font-weight: 300; }
+
+    /* 游戏体验（渐变边框） */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
+    .gallery-item { border: 2px solid transparent; background: linear-gradient(#12172b, #12172b) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; border-radius: 12px; overflow: hidden; transition: all 0.3s ease; }
+    .gallery-item:hover { transform: scale(1.02); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    .gallery-item img { width: 100%; height: auto; display: block; transition: transform 0.5s; }
+    .gallery-item:hover img { transform: scale(1.05); }
+
+    /* 版本支持（渐变边框） */
+    .version-matrix { display: flex; flex-direction: column; gap: 15px; max-width: 800px; margin: 0 auto; }
+    .version-row { border: 2px solid transparent; background: linear-gradient(#12172b, #12172b) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; border-radius: 12px; transition: all 0.3s ease; }
+    .version-row:hover { transform: translateX(8px); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    .version-row span { color: #8892b0; font-size: 0.9rem; }
+    .version-row strong { color: #fff; font-weight: 500; font-size: 1.1rem; }
+
+    /* 规则与安全（保留红绿警示，不改渐变） */
+    .rules-list { max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .rule-item { background: rgba(255, 70, 70, 0.08); border-left: 4px solid #ff4757; padding: 20px; border-radius: 8px; transition: all 0.3s ease; }
+    .rule-item.positive { background: rgba(0, 255, 150, 0.08); border-left-color: #00ff96; }
+    .rule-item:hover { transform: translateY(-3px); background: rgba(255, 70, 70, 0.15); }
+    .rule-item.positive:hover { background: rgba(0, 255, 150, 0.15); }
+    .rule-item strong { color: #ff6b7a; display: block; margin-bottom: 8px; font-size: 1.1rem; }
+    .rule-item.positive strong { color: #00ff96; }
+    .rule-item p { color: #8892b0; font-size: 0.9rem; }
+
+    /* 玩家评论（渐变边框） */
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .review-card { border: 2px solid transparent; background: linear-gradient(#12172b, #12172b) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; border-radius: 12px; padding: 30px; transition: all 0.3s ease; }
+    .review-card:hover { transform: translateY(-5px); background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    .review-text { font-style: italic; color: #ccd6f6; margin-bottom: 25px; }
+    .review-author { display: flex; align-items: center; gap: 10px; }
+    .review-avatar { width: 40px; height: 40px; background: #7b2ffc; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .review-author h4 { color: #fff; font-size: 0.9rem; }
+    .review-author span { color: #8892b0; font-size: 0.8rem; }
+
+    /* 常见问题（渐变边框） */
+    .faq-list { max-width: 800px; margin: 0 auto; }
+    details { border: 2px solid transparent; background: linear-gradient(#12172b, #12172b) padding-box, linear-gradient(135deg, #00d4ff, #7b2ffc) border-box; background-clip: padding-box, border-box; border-radius: 12px; margin-bottom: 15px; transition: all 0.3s ease; overflow: hidden; }
+    details[open] { background: linear-gradient(#182036, #182036) padding-box, linear-gradient(135deg, #64ffda, #a855f7) border-box; background-clip: padding-box, border-box; }
+    summary { cursor: pointer; padding: 20px; color: #fff; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 1.5rem; color: #64ffda; transition: transform 0.3s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    .faq-content { padding: 0 20px 20px; color: #8892b0; font-size: 0.9rem; }
+
+    /* 底部 */
+    .footer { text-align: center; padding: 40px 0; border-top: 1px solid rgba(100, 255, 218, 0.2); font-size: 0.8rem; color: #8892b0; }
+    .footer a { color: #8892b0; text-decoration: none; margin: 0 15px; }
+    .footer a:hover { color: #fff; }
+    .footer-welcome { color: #fff; margin-bottom: 10px; font-size: 1.1rem; text-shadow: 0 0 10px rgba(100, 255, 218, 0.3); }
+
+    /* 响应式适配 */
+    @media (max-width: 768px) {
+      .container { padding: 20px; }
+      .hero h1 { font-size: 3rem; }
+      .section-title { font-size: 1.8rem; }
+      .core-stats, .features-grid, .reviews-grid { grid-template-columns: 1fr; }
+      .rules-list, .faq-list { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .nav-links a { margin-left: 15px; font-size: 0.8rem; }
+      .version-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="particles-js"></div>
+  <div class="container">
+
+    <div class="nav">
+      <div class="logo">🌌 SpaceMC</div>
+      <div class="nav-links">
+        <a href="#features">特色</a>
+        <a href="#gallery">体验</a>
+        <a href="#rules">规则</a>
+        <a href="#reviews">社区</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://qm.qq.com/q/5fGRZteQGA" target="_blank">加入QQ群</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>SpaceMC</h1>
+      <p>纯净生存 · 三端互通 · 太空体验</p>
+      
+      <!-- 渐变 IP 复制框 -->
+      <div class="ip-box" onclick="copyIP()" title="点击复制IP">202.189.8.187:13100</div>
+      <div id="copy-tip" style="color:#64ffda; font-size: 0.8rem; margin-top: -10px; opacity: 0; transition: opacity 0.3s;">已复制到剪贴板！</div>
+
+      <div class="core-stats">
+        <div class="stat-card">
+          <div class="num" id="online-count">--</div>
+          <div class="label">当前在线（实时）</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">500+</div>
+          <div class="label">历史玩家</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">2024</div>
+          <div class="label">开服年份</div>
+        </div>
+      </div>
+
+      <div class="status">● 服务器运行中 · 支持互通</div>
+      
+      <div style="margin: 30px 0; color: #8892b0;">使用 <code style="color:#64ffda; background: rgba(100,255,218,0.1); padding: 2px 8px; border-radius: 4px;">/cd</code> 命令 或 钟表 打开菜单</div>
+      
+      <a href="https://qm.qq.com/q/5fGRZteQGA" target="_blank" class="btn-primary">🚀 立即加入游戏</a>
+
+      <div class="motd">
+        <div class="line1" id="motdLine1">🌸 Spacezone · 樱花小镇</div>
+        <div class="line2" id="motdLine2">死亡不掉落·用心建家·服务器规则请查收 /rules</div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section" id="features">
+      <div class="section-title">为什么选择我们？</div>
+      <div class="section-desc">领先的硬件性能和严谨的社区规则，让每一位玩家安心</div>
+      <div class="features-grid">
+        <div class="feature-item"><div class="feature-icon">🚀</div><h3>9950X 顶级性能</h3><p>搭载 AMD Ryzen 9 9950X 处理器，拒绝卡顿掉线。</p></div>
+        <div class="feature-item"><div class="feature-icon">📅</div><h3>长期稳定运营</h3><p>24小时不间断开放，多年稳定运营，绝不跑路。</p></div>
+        <div class="feature-item"><div class="feature-icon">🎮</div><h3>玩法多样</h3><p>纯净生存、自由建筑、公平经济，定期组织活动。</p></div>
+        <div class="feature-item"><div class="feature-icon">📱</div><h3>三端互通</h3><p>Java、基岩、网易全平台无缝连接，随时随地畅玩。</p></div>
+        <div class="feature-item"><div class="feature-icon">🛡️</div><h3>安全防护</h3><p>严格反作弊系统，管理员在线，保护玩家的合法权益。</p></div>
+        <div class="feature-item"><div class="feature-icon">🤝</div><h3>和谐社区</h3><p>拒绝恶性PvP和破坏，共同营造友善互助的氛围。</p></div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section" id="gallery">
+      <div class="section-title">游戏体验</div>
+      <div class="section-desc">欣赏玩家们在SpaceMC创造的精彩瞬间</div>
+      <div class="gallery-grid">
+        <!-- 请将您的4张游戏截图放置在仓库根目录的 img 文件夹，命名为 1.jpg, 2.jpg, 3.jpg, 4.jpg（3:2比例） -->
+        <div class="gallery-item"><img src="img/1.jpg" alt="建筑截图"></div>
+        <div class="gallery-item"><img src="img/2.jpg" alt="风景截图"></div>
+        <div class="gallery-item"><img src="img/3.jpg" alt="战斗截图"></div>
+        <div class="gallery-item"><img src="img/4.jpg" alt="夜景截图"></div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section">
+      <div class="section-title">版本支持</div>
+      <div class="section-desc">完善的跨平台体验和更新承诺</div>
+      <div class="version-matrix">
+        <div class="version-row"><span>更新承诺</span><strong>官方更新后一周内完成适配</strong></div>
+        <div class="version-row"><span>Java版 (JE)</span><strong>1.7.X ~ 最新版</strong></div>
+        <div class="version-row"><span>基岩版 (BE)</span><strong>26.X ~ 最新版</strong></div>
+        <div class="version-row"><span>网易版</span><strong>全版本支持</strong></div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section" id="rules">
+      <div class="section-title">规则与防护</div>
+      <div class="section-desc">透明公正的环境，是我们长盛不衰的基石</div>
+      <div class="rules-list">
+        <div class="rule-item">
+          <strong>🚫 直接永久封禁</strong>
+          <p>严禁第三方外挂、作弊模组，恶意破坏他人建筑或财产，偷窃他人财物。</p>
+        </div>
+        <div class="rule-item positive">
+          <strong>✅ 生电行为除外</strong>
+          <p>红石机械、刷怪塔、村民交易等生电行为属于正常玩法，欢迎技术玩家交流。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section" id="reviews">
+      <div class="section-title">玩家社区之声</div>
+      <div class="section-desc">看看大家是怎么夸我们的！</div>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-text">"在这个服养老三年了，极其稳定。最难得的是环境特别纯净，没有乱七八糟的氪金套路。"</div>
+          <div class="review-author"><div class="review-avatar">松</div><div><h4>松果不是果</h4><span>生存党 · 驻守1032天</span></div></div>
+        </div>
+        <div class="review-card">
+          <div class="review-text">"9950X的服务器确实不一样，人满了都不卡。三端互通非常方便，随时无缝衔接。"</div>
+          <div class="review-author"><div class="review-avatar">晨</div><div><h4>晨风C_F</h4><span>红石爱好者</span></div></div>
+        </div>
+        <div class="review-card">
+          <div class="review-text">"领地区域划分得很明确，非常适合和朋友一起慢慢发展，自由建家，没有强制PVP的烦恼！"</div>
+          <div class="review-author"><div class="review-avatar">蓝</div><div><h4>蓝月_</h4><span>休闲建筑党</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section fade-in-section" id="faq">
+      <div class="section-title">常见问题 (FAQ)</div>
+      <div class="section-desc">点击问题展开，快速获取答案</div>
+      <div class="faq-list">
+        <details>
+          <summary>如何加入服务器？</summary>
+          <div class="faq-content">复制服务器地址，在游戏内点击“添加服务器”并粘贴即可。支持三端版本。</div>
+        </details>
+        <details>
+          <summary>如何打开游戏菜单？</summary>
+          <div class="faq-content">在游戏聊天框输入 /cd 命令，或者使用背包内的“钟表”道具右键点击即可打开主菜单。</div>
+        </details>
+        <details>
+          <summary>如何获取新手礼包？</summary>
+          <div class="faq-content">入服后请在菜单中签到，即可领取丰厚的起步金币，助你快速开局。</div>
+        </details>
+        <details>
+          <summary>如何联系客服或反馈问题？</summary>
+          <div class="faq-content">加入官方QQ群（点击右上角即可跳转），在群内联系管理员或在反馈板块留言，我们会在第一时间处理。</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="footer-welcome">欢迎各位玩家加入SpaceMC，祝游戏愉快！</p>
+      <p>SpaceMC 服务器 · © 2026 官网</p>
+      <p style="margin-top: 10px;"><a href="https://qm.qq.com/q/5fGRZteQGA" target="_blank">QQ群</a><a href="#">玩家论坛</a><a href="#">反馈建议</a></p>
+    </div>
+
+  </div>
+
+  <script>
+    // 1. 一键复制IP功能
+    function copyIP() {
+      navigator.clipboard.writeText('202.189.8.187:13100').then(() => {
+        const tip = document.getElementById('copy-tip');
+        tip.style.opacity = '1';
+        setTimeout(() => tip.style.opacity = '0', 2000);
+      });
+    }
+
+    // 2. MOTD 平滑淡入淡出逻辑 (32条)
+    const motdList = [
+      { line1: "🌸 Spacezone · 樱花小镇", line2: "死亡不掉落·用心建家·服务器规则请查收 /rules" },
+      { line1: "🌊 Spacezone · 蔚蓝海岸", line2: "安心养老·TPA随时回家·三端互通·Java/基岩/网易" },
+      { line1: "🌿 Spacezone · 绿野仙踪", line2: "自由探索·死亡不掉落·公平交易·三端互通·跨平台" },
+      { line1: "🌾 Spacezone · 金色麦田", line2: "轻松生存·TPA一键传送·三端互通·手机/电脑/主机" },
+      { line1: "🌙 Spacezone · 月光庭院", line2: "温馨社区·拒绝恶性PvP·遵守规则·三端互通·随时畅玩" },
+      { line1: "🏠 Spacezone · 家园小镇", line2: "友善生存·TPA组队探险·三端互通·JE/BE全支持" },
+      { line1: "🌅 Spacezone · 朝霞海岸", line2: "死亡不掉落·自由建筑·服务器规则公开·三端互通·版本全覆盖" },
+      { line1: "🌻 Spacezone · 向阳花田", line2: "休闲养老·TPA快速集结·三端互通·无缝连接" },
+      { line1: "✨ Spacezone · 星月湖畔", line2: "和平生存·拒绝偷家·公平经济·三端互通·一服同玩" },
+      { line1: "🌾 Spacezone · 田园牧歌", line2: "轻松建家·TPA传送互助·三端互通·Java/基岩/网易" },
+      { line1: "🏔️ Spacezone · 雪山木屋", line2: "死亡不掉落·安心探索·守则清晰·三端互通·跨平台" },
+      { line1: "⛵ Spacezone · 蓝色港湾", line2: "养老胜地·TPA随时定位·三端互通·手机/电脑/主机" },
+      { line1: "🌺 Spacezone · 玫瑰庄园", line2: "和谐社区·禁止恶意破坏·规则明确·三端互通·随时畅玩" },
+      { line1: "🌊 Spacezone · 海风小镇", line2: "自由建造·TPA快速响应·三端互通·JE/BE全支持" },
+      { line1: "🍂 Spacezone · 枫叶山谷", line2: "死亡不掉落·佛系生存·服规透明·三端互通·版本全覆盖" },
+      { line1: "🏖️ Spacezone · 白沙海滩", line2: "休闲养老·TPA组队挖矿·三端互通·无缝连接" },
+      { line1: "🌅 Spacezone · 日落驿站", line2: "温馨家园·拒绝偷窃行为·守则明确·三端互通·一服同玩" },
+      { line1: "🌌 Spacezone · 星河小镇", line2: "安心生存·TPA随时支援·三端互通·Java/基岩/网易" },
+      { line1: "🌳 Spacezone · 森林木屋", line2: "死亡不掉落·自由交易·规则合理·三端互通·跨平台" },
+      { line1: "🏡 Spacezone · 乡村小路", line2: "轻松养老·TPA快速回家·三端互通·手机/电脑/主机" },
+      { line1: "🔮 Spacezone · 紫晶森林", line2: "和平社区·禁止恶意PvP·规则清晰·三端互通·随时畅玩" },
+      { line1: "🏝️ Spacezone · 珊瑚海岛", line2: "自由建家·TPA一键传送·三端互通·JE/BE全支持" },
+      { line1: "🌿 Spacezone · 薄荷庄园", line2: "死亡不掉落·佛系养老·服务器守则·三端互通·版本全覆盖" },
+      { line1: "🏮 Spacezone · 灯火小镇", line2: "休闲生存·TPA互助探险·三端互通·无缝连接" },
+      { line1: "🌾 Spacezone · 稻香田野", line2: "安心养老·拒绝偷盗·守则明确·三端互通·一服同玩" },
+      { line1: "🌻 Spacezone · 向日葵田", line2: "自由交易·TPA随时响应·三端互通·Java/基岩/网易" },
+      { line1: "🌙 Spacezone · 月光海岸", line2: "死亡不掉落·和平建造·规则透明·三端互通·跨平台" },
+      { line1: "🍁 Spacezone · 红枫山谷", line2: "养老胜地·TPA快速传送·三端互通·手机/电脑/主机" },
+      { line1: "⛰️ Spacezone · 云顶天宫", line2: "自由探索·拒绝恶性竞争·守则清晰·三端互通·随时畅玩" },
+      { line1: "🏕️ Spacezone · 露营地", line2: "轻松建家·TPA随时召唤·三端互通·JE/BE全支持" },
+      { line1: "🌳 Spacezone · 橡木森林", line2: "死亡不掉落·安心养老·规则合理·三端互通·版本全覆盖" },
+      { line1: "❤️ Spacezone · 爱心小镇", line2: "和谐社区·TPA互助·三端互通·无缝连接" }
+    ];
+
+    let currentIndex = 0;
+    const line1El = document.getElementById('motdLine1');
+    const line2El = document.getElementById('motdLine2');
+
+    function updateMotd(index) {
+      const entry = motdList[index];
+      line1El.classList.remove('show');
+      line2El.classList.remove('show');
+      
+      setTimeout(() => {
+        line1El.textContent = entry.line1;
+        line2El.textContent = entry.line2;
+        line1El.classList.add('show');
+        line2El.classList.add('show');
+      }, 600);
+    }
+
+    setTimeout(() => {
+      updateMotd(0); 
+      setInterval(() => {
+        let newIndex;
+        do { newIndex = Math.floor(Math.random() * motdList.length); } while (newIndex === currentIndex && motdList.length > 1);
+        currentIndex = newIndex;
+        updateMotd(currentIndex);
+      }, 5000);
+    }, 300);
+
+    // 3. 真实在线人数 API 获取
+    async function fetchOnlineCount() {
+      try {
+        const response = await fetch('https://api.mcsrvstat.us/3/202.189.8.187:13100', { cache: 'no-store' });
+        const data = await response.json();
+        const countEl = document.getElementById('online-count');
+        if (data.online && data.players && data.players.online !== undefined) {
+          countEl.textContent = data.players.online;
+        } else {
+          countEl.textContent = '0';
+        }
+      } catch (error) {
+        document.getElementById('online-count').textContent = 'N/A';
+      }
+    }
+    fetchOnlineCount();
+    setInterval(fetchOnlineCount, 60000); 
+
+    // 4. 粒子特效
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 50, density: { enable: true, value_area: 800 } },
+        color: { value: '#00d4ff' },
+        shape: { type: 'circle' },
+        opacity: { value: 0.3, random: true },
+        size: { value: 2, random: true },
+        line_linked: { enable: true, distance: 150, color: '#7b2ffc', opacity: 0.1, width: 1 },
+        move: { enable: true, speed: 1, direction: 'none', random: true, straight: false, out_mode: 'out' }
+      },
+      interactivity: { events: { onhover: { enable: true, mode: 'grab' }, onclick: { enable: true, mode: 'push' } } },
+      retina_detect: true
+    });
+
+    // 5. 滚动渐显动画
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in-section').forEach((section) => {
+      observer.observe(section);
+    });
+  </script>
+</body>
+</html>
